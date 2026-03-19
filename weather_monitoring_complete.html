@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Monitoring System — Circuit & Interview Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1526;
+  --bg3: #151d35;
+  --card: #111827;
+  --border: #1e2d4a;
+  --border2: #2a3f5f;
+  --cyan: #00d4ff;
+  --cyan2: #0099cc;
+  --green: #00ff88;
+  --green2: #00cc66;
+  --amber: #ffb830;
+  --red: #ff4d6a;
+  --purple: #a855f7;
+  --text: #e2eeff;
+  --muted: #6b7fa3;
+  --muted2: #4a5568;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-head);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,14,26,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0;
+  padding: 0 2rem;
+}
+.nav-title {
+  font-size: 14px; font-weight: 700; color: var(--cyan);
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 1rem 1.5rem 1rem 0;
+  border-right: 1px solid var(--border);
+  margin-right: 1rem;
+  white-space: nowrap;
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted);
+  font-family: var(--font-head); font-size: 13px; font-weight: 600;
+  padding: 1rem 1.2rem; cursor: pointer; letter-spacing: 1px;
+  text-transform: uppercase; transition: color .2s;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 2rem; min-height: calc(100vh - 57px); }
+.section.active { display: block; }
+
+/* ═══════════════ CIRCUIT SECTION ═══════════════ */
+.circuit-header {
+  text-align: center; margin-bottom: 2rem;
+}
+.circuit-header h1 {
+  font-size: clamp(22px, 4vw, 36px); font-weight: 800;
+  background: linear-gradient(135deg, var(--cyan), var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 6px;
+}
+.circuit-header p { color: var(--muted); font-size: 13px; letter-spacing: 1px; }
+
+.circuit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  max-width: 1400px; margin: 0 auto;
+}
+@media(max-width:900px){ .circuit-grid { grid-template-columns: 1fr; } }
+
+.circ-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.circ-card.full { grid-column: 1 / -1; }
+.circ-title {
+  padding: 10px 16px;
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-cyan { background: var(--cyan); }
+.dot-green { background: var(--green); }
+.dot-amber { background: var(--amber); }
+.dot-purple { background: var(--purple); }
+.dot-red { background: var(--red); }
+
+/* SVG circuit drawings */
+.circ-svg { width: 100%; display: block; background: #060d1f; }
+
+/* Pin table */
+.pin-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
+.pin-table th {
+  background: var(--bg3); color: var(--muted);
+  padding: 8px 12px; text-align: left; font-weight: 600;
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.pin-table td { padding: 7px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.pin-table tr:last-child td { border-bottom: none; }
+.pin-table tr:hover td { background: rgba(255,255,255,0.02); }
+.pin-num { color: var(--cyan); font-weight: 600; }
+.pin-sig { color: var(--green); }
+.pin-dir-in { color: var(--purple); }
+.pin-dir-out { color: var(--amber); }
+.pin-dir-an { color: var(--red); }
+.pin-dir-pwr { color: var(--muted); }
+.badge-sm {
+  display: inline-block; font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 4px; letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.b-glcd { background: rgba(0,212,255,0.1); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+.b-dht { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.2); }
+.b-mq { background: rgba(255,77,106,0.1); color: var(--red); border: 1px solid rgba(255,77,106,0.2); }
+.b-rtc { background: rgba(168,85,247,0.1); color: var(--purple); border: 1px solid rgba(168,85,247,0.2); }
+.b-pwr { background: rgba(107,127,163,0.1); color: var(--muted); border: 1px solid rgba(107,127,163,0.2); }
+
+/* Formula block */
+.formula-block {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 12px 16px; margin: 12px 16px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--green);
+  line-height: 1.8;
+}
+.formula-block .comment { color: var(--muted); }
+.formula-block .key { color: var(--cyan); }
+.formula-block .val { color: var(--amber); }
+
+/* ═══════════════ INTERVIEW SECTION ═══════════════ */
+.interview-header { margin-bottom: 2rem; }
+.interview-header h1 {
+  font-size: clamp(20px, 3vw, 32px); font-weight: 800;
+  background: linear-gradient(135deg, var(--amber), var(--red));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 4px;
+}
+.interview-header p { color: var(--muted); font-size: 13px; }
+
+.iv-layout { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; align-items: start; }
+@media(max-width:800px){ .iv-layout { grid-template-columns: 1fr; } }
+
+/* Sidebar */
+.iv-sidebar { position: sticky; top: 73px; }
+.progress-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem;
+}
+.prog-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.prog-nums { font-size: 28px; font-weight: 800; color: var(--cyan); margin-bottom: 8px; }
+.prog-nums span { font-size: 14px; color: var(--muted); font-weight: 400; }
+.prog-bar { height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); border-radius: 2px; transition: width .4s; }
+
+.cat-list { display: flex; flex-direction: column; gap: 4px; }
+.cat-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid transparent; transition: all .15s;
+  background: var(--card); font-size: 13px; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+}
+.cat-item:hover { color: var(--text); border-color: var(--border2); }
+.cat-item.active { color: var(--text); background: var(--bg3); border-color: var(--border2); }
+.cat-item .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cat-count { margin-left: auto; font-size: 11px; color: var(--muted2); background: var(--bg3); padding: 1px 7px; border-radius: 10px; }
+
+/* Search */
+.iv-search {
+  width: 100%; padding: 9px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-family: var(--font-head); font-size: 13px;
+  margin-bottom: 1rem; outline: none;
+}
+.iv-search:focus { border-color: var(--border2); }
+.iv-search::placeholder { color: var(--muted2); }
+
+/* Q cards */
+.q-list { display: flex; flex-direction: column; gap: 8px; }
+.q-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; cursor: pointer;
+  transition: border-color .15s;
+}
+.q-card:hover { border-color: var(--border2); }
+.q-card.done { border-left: 3px solid var(--green); }
+.q-head {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 13px 14px;
+}
+.q-badge {
+  font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 5px;
+  letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; margin-top: 1px;
+}
+.q-text { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.q-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 1.5px solid var(--border2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--green); transition: all .15s;
+  margin-top: 1px;
+}
+.q-card.done .q-check { background: rgba(0,255,136,0.1); border-color: var(--green); }
+.q-arrow { color: var(--muted); font-size: 16px; flex-shrink: 0; transition: transform .2s; margin-top: 1px; }
+.q-card.open .q-arrow { transform: rotate(90deg); }
+
+.q-body { display: none; padding: 0 14px 14px; }
+.q-card.open .q-body { display: block; }
+.q-section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+}
+.q-answer {
+  font-size: 13px; color: #a0b4d0; line-height: 1.7;
+  font-family: var(--font-head); margin-bottom: 10px;
+}
+.q-code {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 12px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--green);
+  margin-bottom: 8px; line-height: 1.7; white-space: pre;
+}
+.q-tip {
+  font-size: 11px; color: var(--amber);
+  background: rgba(255,184,48,0.07);
+  border: 1px solid rgba(255,184,48,0.15);
+  border-radius: 6px; padding: 6px 10px;
+  font-family: var(--font-mono);
+}
+.q-tip::before { content: '★ '; }
+
+.how-block {
+  background: var(--bg2); border-left: 3px solid var(--cyan);
+  border-radius: 0 8px 8px 0; padding: 10px 14px; margin-bottom: 8px;
+  font-size: 13px; line-height: 1.7; color: #a0b4d0;
+}
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--cyan); color: var(--bg); font-size: 10px; font-weight: 700;
+  margin-right: 8px; flex-shrink: 0;
+}
+.step-row { display: flex; align-items: flex-start; gap: 0; margin-bottom: 6px; }
+.step-txt { flex: 1; font-size: 12px; color: #a0b4d0; padding-top: 2px; }
+.no-q { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-title">⚡ LPC2148</div>
+  <button class="nav-btn active" onclick="showTab('circuit',this)">Circuit Diagram</button>
+  <button class="nav-btn" onclick="showTab('interview',this)">Interview Revision</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+     CIRCUIT SECTION
+══════════════════════════════════════════════════ -->
+<div id="circuit" class="section active">
+  <div class="circuit-header">
+    <h1>Weather Monitoring System — Circuit Diagram</h1>
+    <p>LPC2148 · DHT11 · MQ Smoke Sensor · 128×64 GLCD · Inbuilt RTC · Keil MDK</p>
+  </div>
+
+  <div class="circuit-grid">
+
+    <!-- MAIN BLOCK DIAGRAM -->
+    <div class="circ-card full">
+      <div class="circ-title"><div class="dot dot-cyan"></div>System Block Diagram — How Everything Connects</div>
+      <svg class="circ-svg" viewBox="0 0 1100 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#00ff88" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#ffb830" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#ff4d6a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- Power supply -->
+        <rect x="20" y="135" width="120" height="70" rx="8" fill="#0f1526" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="80" y="162" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="11" font-weight="700">POWER</text>
+        <text x="80" y="178" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="10">5V / 3.3V</text>
+        <text x="80" y="193" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">LM3940 REG</text>
+
+        <!-- 12MHz Crystal -->
+        <rect x="20" y="40" width="120" height="60" rx="8" fill="#0f1526" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="80" y="62" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="11" font-weight="700">CRYSTAL</text>
+        <text x="80" y="78" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="10">12 MHz</text>
+        <text x="80" y="93" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">SYS CLOCK</text>
+
+        <!-- RTC Crystal -->
+        <rect x="20" y="240" width="120" height="60" rx="8" fill="#0f1526" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="80" y="262" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="11" font-weight="700">RTC XTAL</text>
+        <text x="80" y="278" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="10">32.768 kHz</text>
+        <text x="80" y="293" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">RTCX1/RTCX2</text>
+
+        <!-- LPC2148 MAIN CHIP -->
+        <rect x="190" y="40" width="200" height="260" rx="12" fill="#111827" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="190" y="40" width="200" height="36" rx="12" fill="#0a1929"/>
+        <rect x="190" y="64" width="200" height="12" fill="#0a1929"/>
+        <text x="290" y="58" text-anchor="middle" fill="#00d4ff" font-family="Syne,sans-serif" font-size="13" font-weight="800" letter-spacing="1">LPC2148</text>
+        <text x="290" y="72" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">ARM7TDMI-S · 60 MHz</text>
+
+        <!-- Inside chip labels -->
+        <text x="290" y="105" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">PLL × 5</text>
+        <text x="290" y="125" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="10">ADC0 (10-bit)</text>
+        <line x1="220" y1="132" x2="360" y2="132" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="290" y="150" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="10">Inbuilt RTC</text>
+        <line x1="220" y1="157" x2="360" y2="157" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="290" y="175" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="10">GPIO PORT0</text>
+        <line x1="220" y1="182" x2="360" y2="182" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="290" y="200" text-anchor="middle" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="10">512KB Flash</text>
+        <line x1="220" y1="207" x2="360" y2="207" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="290" y="225" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="10">32KB SRAM</text>
+        <line x1="220" y1="232" x2="360" y2="232" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="290" y="250" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="10">VIC · UART · SPI</text>
+        <line x1="220" y1="257" x2="360" y2="257" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="290" y="275" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="10">LQFP64 Package</text>
+
+        <!-- Arrows: Crystal → LPC -->
+        <line x1="140" y1="70" x2="188" y2="95" stroke="#00d4ff" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#a1)"/>
+        <!-- Power → LPC -->
+        <line x1="140" y1="170" x2="188" y2="170" stroke="#6b7fa3" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#a1)"/>
+        <!-- RTC Xtal → LPC -->
+        <line x1="140" y1="270" x2="188" y2="200" stroke="#a855f7" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#a4)"/>
+
+        <!-- DHT11 sensor -->
+        <rect x="460" y="40" width="130" height="90" rx="8" fill="#0f1526" stroke="#00ff88" stroke-width="1.5"/>
+        <text x="525" y="65" text-anchor="middle" fill="#00ff88" font-family="Syne,sans-serif" font-size="12" font-weight="700">DHT11</text>
+        <text x="525" y="82" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">Temp+Humidity</text>
+        <text x="525" y="97" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.28 → ADC CH0</text>
+        <text x="525" y="112" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">4.7kΩ pull-up</text>
+        <line x1="390" y1="120" x2="458" y2="85" stroke="#00ff88" stroke-width="1.5" marker-end="url(#a2)"/>
+
+        <!-- MQ Smoke Sensor -->
+        <rect x="460" y="155" width="130" height="90" rx="8" fill="#0f1526" stroke="#ff4d6a" stroke-width="1.5"/>
+        <text x="525" y="180" text-anchor="middle" fill="#ff4d6a" font-family="Syne,sans-serif" font-size="12" font-weight="700">MQ SMOKE</text>
+        <text x="525" y="197" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">Digital Output</text>
+        <text x="525" y="212" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.3 → GPIO IN</text>
+        <text x="525" y="227" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">DO: HIGH=danger</text>
+        <line x1="390" y1="170" x2="458" y2="200" stroke="#ff4d6a" stroke-width="1.5" marker-end="url(#a5)"/>
+
+        <!-- GLCD -->
+        <rect x="460" y="265" width="130" height="90" rx="8" fill="#0f1526" stroke="#00d4ff" stroke-width="1.5"/>
+        <text x="525" y="290" text-anchor="middle" fill="#00d4ff" font-family="Syne,sans-serif" font-size="12" font-weight="700">GLCD 128×64</text>
+        <text x="525" y="307" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">KS0108 dual-chip</text>
+        <text x="525" y="322" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.8–P0.21</text>
+        <text x="525" y="337" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">8-bit parallel bus</text>
+        <line x1="390" y1="240" x2="458" y2="290" stroke="#00d4ff" stroke-width="1.5" marker-end="url(#a1)"/>
+
+        <!-- GLCD Wires detail -->
+        <rect x="650" y="260" width="130" height="100" rx="8" fill="#0a1929" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="715" y="280" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="10" font-weight="700">GLCD SIGNALS</text>
+        <text x="715" y="296" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">DB0-7 → P0.8-P0.15</text>
+        <text x="715" y="310" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">RS → P0.16</text>
+        <text x="715" y="322" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">RW → P0.17 | EN → P0.18</text>
+        <text x="715" y="334" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">RST → P0.19</text>
+        <text x="715" y="346" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">CS1 → P0.20 | CS2 → P0.21</text>
+        <line x1="590" y1="310" x2="648" y2="310" stroke="#1e2d4a" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- Flash Magic / ISP -->
+        <rect x="650" y="40" width="130" height="70" rx="8" fill="#0a1929" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="715" y="62" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="10" font-weight="700">ISP PROGRAM</text>
+        <text x="715" y="78" text-anchor="middle" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">Flash Magic</text>
+        <text x="715" y="93" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">UART0 · P0.14=LOW</text>
+        <line x1="590" y1="85" x2="648" y2="70" stroke="#ffb830" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- Keil -->
+        <rect x="650" y="130" width="130" height="70" rx="8" fill="#0a1929" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="715" y="152" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="10" font-weight="700">TOOLCHAIN</text>
+        <text x="715" y="168" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="9">Keil MDK-ARM</text>
+        <text x="715" y="183" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">ARM-RVCT · .uvproj</text>
+        <line x1="590" y1="170" x2="648" y2="165" stroke="#a855f7" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- Labels -->
+        <text x="420" y="88" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9" text-anchor="middle">ADC</text>
+        <text x="420" y="198" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="9" text-anchor="middle">GPIO</text>
+        <text x="418" y="272" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9" text-anchor="middle">8-bit bus</text>
+
+        <!-- Legend -->
+        <text x="800" y="40" fill="#4a5568" font-family="Syne,sans-serif" font-size="9" font-weight="700" letter-spacing="1">LEGEND</text>
+        <line x1="800" y1="55" x2="830" y2="55" stroke="#00ff88" stroke-width="1.5"/>
+        <text x="836" y="59" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">Sensor input</text>
+        <line x1="800" y1="72" x2="830" y2="72" stroke="#00d4ff" stroke-width="1.5"/>
+        <text x="836" y="76" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">Display bus</text>
+        <line x1="800" y1="89" x2="830" y2="89" stroke="#a855f7" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="836" y="93" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">Clock / Power</text>
+        <line x1="800" y1="106" x2="830" y2="106" stroke="#ffb830" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="836" y="110" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">Programming</text>
+      </svg>
+    </div>
+
+    <!-- LPC2148 PIN DIAGRAM -->
+    <div class="circ-card">
+      <div class="circ-title"><div class="dot dot-cyan"></div>LPC2148 Pin Connections</div>
+      <svg class="circ-svg" viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- chip body -->
+        <rect x="160" y="60" width="180" height="400" rx="10" fill="#111827" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="160" y="60" width="180" height="40" rx="10" fill="#0a1929"/>
+        <rect x="160" y="88" width="180" height="12" fill="#0a1929"/>
+        <text x="250" y="82" text-anchor="middle" fill="#00d4ff" font-family="Syne,sans-serif" font-size="12" font-weight="800">LPC2148</text>
+        <text x="250" y="96" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">LQFP64</text>
+
+        <!-- LEFT SIDE PINS -->
+        <!-- P0.3 MQ -->
+        <line x1="90" y1="130" x2="160" y2="130" stroke="#ff4d6a" stroke-width="1.5"/>
+        <circle cx="160" cy="130" r="3" fill="#ff4d6a"/>
+        <text x="85" y="127" text-anchor="end" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="9">MQ DO</text>
+        <text x="85" y="137" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.3</text>
+        <text x="168" y="133" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">→ GPIO IN</text>
+
+        <!-- P0.8-P0.15 DB bus -->
+        <line x1="90" y1="165" x2="160" y2="165" stroke="#00d4ff" stroke-width="2"/>
+        <circle cx="160" cy="165" r="3" fill="#00d4ff"/>
+        <text x="85" y="162" text-anchor="end" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">DB0–DB7</text>
+        <text x="85" y="172" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.8–P0.15</text>
+        <text x="168" y="168" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">→ GLCD data bus</text>
+
+        <!-- RS RW EN -->
+        <line x1="90" y1="200" x2="160" y2="200" stroke="#00d4ff" stroke-width="1.5"/>
+        <circle cx="160" cy="200" r="3" fill="#00d4ff"/>
+        <text x="85" y="197" text-anchor="end" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">RS · RW · EN</text>
+        <text x="85" y="207" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.16,17,18</text>
+        <text x="168" y="203" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">→ GLCD control</text>
+
+        <!-- RST CS1 CS2 -->
+        <line x1="90" y1="235" x2="160" y2="235" stroke="#00d4ff" stroke-width="1.5"/>
+        <circle cx="160" cy="235" r="3" fill="#00d4ff"/>
+        <text x="85" y="232" text-anchor="end" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">RST·CS1·CS2</text>
+        <text x="85" y="242" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.19,20,21</text>
+        <text x="168" y="238" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">→ GLCD chip sel</text>
+
+        <!-- VDD -->
+        <line x1="90" y1="270" x2="160" y2="270" stroke="#6b7fa3" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="160" cy="270" r="3" fill="#6b7fa3"/>
+        <text x="85" y="267" text-anchor="end" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">VDD 3.3V</text>
+        <text x="85" y="277" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">Power supply</text>
+        <text x="168" y="273" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">← LM3940 reg</text>
+
+        <!-- GND -->
+        <line x1="90" y1="305" x2="160" y2="305" stroke="#4a5568" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="160" cy="305" r="3" fill="#4a5568"/>
+        <text x="85" y="302" text-anchor="end" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">GND / VSS</text>
+        <text x="85" y="312" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">Common ground</text>
+        <text x="168" y="308" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">← Ground rail</text>
+
+        <!-- XTAL1/2 -->
+        <line x1="90" y1="340" x2="160" y2="340" stroke="#a855f7" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="160" cy="340" r="3" fill="#a855f7"/>
+        <text x="85" y="337" text-anchor="end" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="9">XTAL1/XTAL2</text>
+        <text x="85" y="347" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">12 MHz crystal</text>
+        <text x="168" y="343" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">→ PLL × 5 = 60MHz</text>
+
+        <!-- RTCX -->
+        <line x1="90" y1="375" x2="160" y2="375" stroke="#a855f7" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="160" cy="375" r="3" fill="#a855f7"/>
+        <text x="85" y="372" text-anchor="end" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="9">RTCX1/RTCX2</text>
+        <text x="85" y="382" text-anchor="end" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">32.768 kHz</text>
+        <text x="168" y="378" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">→ Inbuilt RTC</text>
+
+        <!-- RIGHT SIDE PINS -->
+        <!-- P0.28 ADC -->
+        <line x1="340" y1="130" x2="410" y2="130" stroke="#00ff88" stroke-width="1.5"/>
+        <circle cx="340" cy="130" r="3" fill="#00ff88"/>
+        <text x="345" y="127" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">ADC0.1 ←</text>
+        <text x="415" y="127" text-anchor="start" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">DHT11 DATA</text>
+        <text x="415" y="137" text-anchor="start" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.28 (PINSEL1)</text>
+
+        <!-- UART0 ISP -->
+        <line x1="340" y1="170" x2="410" y2="170" stroke="#ffb830" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="340" cy="170" r="3" fill="#ffb830"/>
+        <text x="345" y="167" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">TX ←</text>
+        <text x="415" y="167" text-anchor="start" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">UART0 TX</text>
+        <text x="415" y="177" text-anchor="start" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.0 · ISP flash</text>
+
+        <!-- P0.1 RX -->
+        <line x1="340" y1="205" x2="410" y2="205" stroke="#ffb830" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="340" cy="205" r="3" fill="#ffb830"/>
+        <text x="345" y="202" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">RX ←</text>
+        <text x="415" y="202" text-anchor="start" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">UART0 RX</text>
+        <text x="415" y="212" text-anchor="start" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">P0.1 · to PC</text>
+
+        <!-- P0.14 ISP -->
+        <line x1="340" y1="240" x2="410" y2="240" stroke="#ffb830" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="340" cy="240" r="3" fill="#ffb830"/>
+        <text x="345" y="237" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">ISP ←</text>
+        <text x="415" y="237" text-anchor="start" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">P0.14 ISP pin</text>
+        <text x="415" y="247" text-anchor="start" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">LOW=boot mode</text>
+
+        <!-- VDDA -->
+        <line x1="340" y1="278" x2="410" y2="278" stroke="#6b7fa3" stroke-width="1" stroke-dasharray="3 2"/>
+        <circle cx="340" cy="278" r="3" fill="#6b7fa3"/>
+        <text x="345" y="275" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">VDDA ←</text>
+        <text x="415" y="275" text-anchor="start" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">3.3V analog</text>
+        <text x="415" y="285" text-anchor="start" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">ADC ref voltage</text>
+
+        <!-- orientation notch -->
+        <path d="M240 60 Q250 50 260 60" fill="#1e2d4a" stroke="none"/>
+      </svg>
+    </div>
+
+    <!-- GLCD WIRING DETAIL -->
+    <div class="circ-card">
+      <div class="circ-title"><div class="dot dot-cyan"></div>GLCD 128×64 — KS0108 Wiring Detail</div>
+      <svg class="circ-svg" viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- GLCD body -->
+        <rect x="180" y="40" width="200" height="350" rx="8" fill="#111827" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="180" y="40" width="200" height="30" rx="8" fill="#0a1929"/>
+        <rect x="180" y="58" width="200" height="12" fill="#0a1929"/>
+        <text x="280" y="56" text-anchor="middle" fill="#00d4ff" font-family="Syne,sans-serif" font-size="11" font-weight="700">GLCD 128×64</text>
+        <text x="280" y="67" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">KS0108 Controller</text>
+
+        <!-- Screen area visualization -->
+        <rect x="195" y="82" width="170" height="85" rx="4" fill="#060d1f" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="280" y="113" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="8" opacity="0.4">WEATHER MONITORING</text>
+        <text x="280" y="126" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="8" opacity="0.4">***** CLOCK *****</text>
+        <text x="280" y="143" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8" opacity="0.4">TEMPERATURE : 28.5</text>
+        <text x="280" y="156" text-anchor="middle" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="8" opacity="0.4">SMOKE : NO SMOKE</text>
+
+        <!-- CS1 / CS2 split line -->
+        <line x1="280" y1="82" x2="280" y2="167" stroke="#1e2d4a" stroke-width="0.5" stroke-dasharray="3 2"/>
+        <text x="237" y="174" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="7">CS1 (col 0-63)</text>
+        <text x="323" y="174" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="7">CS2 (col 64-127)</text>
+
+        <!-- pins along left -->
+        <text x="195" y="205" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">Pin  Signal</text>
+        <line x1="195" y1="210" x2="365" y2="210" stroke="#1e2d4a" stroke-width="0.5"/>
+
+        <text x="200" y="225" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">1   VSS</text>
+        <text x="310" y="225" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">GND</text>
+
+        <text x="200" y="240" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">2   VDD</text>
+        <text x="310" y="240" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">+5V</text>
+
+        <text x="200" y="255" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">3   V0</text>
+        <text x="310" y="255" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">10kΩ pot (contrast)</text>
+
+        <text x="200" y="270" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">4   RS</text>
+        <text x="310" y="270" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.16</text>
+
+        <text x="200" y="285" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">5   R/W</text>
+        <text x="310" y="285" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.17</text>
+
+        <text x="200" y="300" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">6   E</text>
+        <text x="310" y="300" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.18</text>
+
+        <text x="200" y="315" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">7-14 DB0-DB7</text>
+        <text x="310" y="315" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.8–P0.15</text>
+
+        <text x="200" y="330" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">15  CS1</text>
+        <text x="310" y="330" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">P0.20</text>
+
+        <text x="200" y="345" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">16  CS2</text>
+        <text x="310" y="345" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">P0.21</text>
+
+        <text x="200" y="360" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">17  RST</text>
+        <text x="310" y="360" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">P0.19</text>
+
+        <text x="200" y="375" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">18  VEE</text>
+        <text x="310" y="375" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">–10V (contrast)</text>
+
+        <text x="200" y="390" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">19  LED+</text>
+        <text x="310" y="390" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">+5V via 100Ω</text>
+
+        <!-- Note -->
+        <rect x="188" y="400" width="184" height="26" rx="4" fill="#0a1929"/>
+        <text x="280" y="415" text-anchor="middle" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">RS=0→CMD  RS=1→DATA</text>
+
+        <!-- Page layout visualization -->
+        <rect x="30" y="420" width="440" height="80" rx="8" fill="#0a1929" stroke="#1e2d4a" stroke-width="1"/>
+        <text x="250" y="437" text-anchor="middle" fill="#6b7fa3" font-family="Syne,sans-serif" font-size="9" font-weight="700" letter-spacing="1">GLCD PAGE MAP (128 cols × 8 pages × 8px = 128×64)</text>
+        <rect x="40" y="445" width="420" height="12" rx="2" fill="#060d1f" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="250" y="455" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">P0: WEATHER MONITORING  |  P1: ***** CLOCK *****</text>
+        <rect x="40" y="458" width="420" height="12" rx="2" fill="#060d1f" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="250" y="468" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8">P3: TEMPERATURE : 28.5°C  |  P4: SMOKE : NO SMOKE</text>
+        <rect x="40" y="471" width="420" height="12" rx="2" fill="#060d1f" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="250" y="481" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="8">P6: TIME  03:30:20  |  P7: DATE  06/06/2001</text>
+        <rect x="40" y="484" width="420" height="12" rx="2" fill="#0a1929" stroke="#1e2d4a" stroke-width="0.5"/>
+        <text x="250" y="494" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">PAGE0=0xB8  PAGE1=0xB9  ...  PAGE7=0xBF  |  COL_ADDR=0x40</text>
+      </svg>
+    </div>
+
+    <!-- DHT11 + MQ SENSOR WIRING -->
+    <div class="circ-card">
+      <div class="circ-title"><div class="dot dot-green"></div>DHT11 + MQ Smoke Sensor Wiring</div>
+      <svg class="circ-svg" viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- DHT11 -->
+        <rect x="50" y="40" width="180" height="180" rx="10" fill="#111827" stroke="#00ff88" stroke-width="1.5"/>
+        <rect x="50" y="40" width="180" height="30" rx="10" fill="#0a1929"/>
+        <rect x="50" y="58" width="180" height="12" fill="#0a1929"/>
+        <text x="140" y="56" text-anchor="middle" fill="#00ff88" font-family="Syne,sans-serif" font-size="12" font-weight="700">DHT11</text>
+        <text x="140" y="66" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">Temp &amp; Humidity Sensor</text>
+
+        <!-- DHT11 body drawing -->
+        <rect x="100" y="85" width="80" height="80" rx="6" fill="#0d2218" stroke="#00ff88" stroke-width="1"/>
+        <text x="140" y="120" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="10">DHT</text>
+        <text x="140" y="133" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">11</text>
+        <!-- legs -->
+        <line x1="110" y1="165" x2="110" y2="185" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="127" y1="165" x2="127" y2="185" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="153" y1="165" x2="153" y2="185" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="170" y1="165" x2="170" y2="185" stroke="#6b7fa3" stroke-width="2"/>
+        <text x="110" y="197" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="7">VCC</text>
+        <text x="127" y="197" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="7">DATA</text>
+        <text x="153" y="197" text-anchor="middle" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="7">NC</text>
+        <text x="170" y="197" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="7">GND</text>
+
+        <!-- connections text -->
+        <text x="60" y="215" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">VCC  → 3.3V / 5V</text>
+        <text x="60" y="230" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="9">DATA → P0.28 (ADC CH0)</text>
+        <text x="60" y="245" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">GND  → Common GND</text>
+        <!-- pull-up -->
+        <text x="60" y="262" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="8">+ 4.7kΩ pull-up on DATA line</text>
+
+        <!-- Pull-up resistor drawing -->
+        <line x1="350" y1="55" x2="350" y2="75" stroke="#ffb830" stroke-width="1.5"/>
+        <rect x="340" y="75" width="20" height="35" rx="2" fill="none" stroke="#ffb830" stroke-width="1.5"/>
+        <text x="380" y="97" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">4.7kΩ</text>
+        <line x1="350" y1="110" x2="350" y2="135" stroke="#ffb830" stroke-width="1.5"/>
+        <text x="380" y="65" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">3.3V</text>
+        <text x="370" y="143" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8">→ P0.28</text>
+
+        <!-- ADC formula -->
+        <rect x="280" y="155" width="195" height="80" rx="6" fill="#0a1929" stroke="#00ff88" stroke-width="1"/>
+        <text x="377" y="171" text-anchor="middle" fill="#00ff88" font-family="Syne,sans-serif" font-size="9" font-weight="700">ADC CONVERSION</text>
+        <text x="290" y="187" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">adcVal = (AD0GDR&gt;&gt;6) &amp; 0x3FF</text>
+        <text x="290" y="200" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="8">V = (adcVal × 3.3) / 1023</text>
+        <text x="290" y="213" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8">Temp = V × 100 °C</text>
+        <text x="290" y="226" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="8">Display: Temp × 4 (calib)</text>
+
+        <!-- MQ Sensor -->
+        <rect x="50" y="290" width="180" height="200" rx="10" fill="#111827" stroke="#ff4d6a" stroke-width="1.5"/>
+        <rect x="50" y="290" width="180" height="30" rx="10" fill="#0a1929"/>
+        <rect x="50" y="308" width="180" height="12" fill="#0a1929"/>
+        <text x="140" y="306" text-anchor="middle" fill="#ff4d6a" font-family="Syne,sans-serif" font-size="12" font-weight="700">MQ SENSOR</text>
+        <text x="140" y="316" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">Smoke / Gas Detector</text>
+
+        <!-- MQ body -->
+        <circle cx="140" cy="370" r="40" fill="#0d0a0a" stroke="#ff4d6a" stroke-width="1.5"/>
+        <circle cx="140" cy="370" r="28" fill="none" stroke="#ff4d6a" stroke-width="0.5" stroke-dasharray="3 3"/>
+        <text x="140" y="366" text-anchor="middle" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="9">MQ</text>
+        <text x="140" y="378" text-anchor="middle" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="8">sensor</text>
+
+        <!-- pins -->
+        <text x="60" y="425" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">VCC → 5V</text>
+        <text x="60" y="440" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">GND → Common GND</text>
+        <text x="60" y="455" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="9">DO  → P0.3 (GPIO IN)</text>
+        <text x="60" y="470" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="9">AO  → not used</text>
+        <text x="60" y="488" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="8">HIGH on DO = smoke detected</text>
+
+        <!-- GPIO read formula -->
+        <rect x="280" y="290" width="195" height="100" rx="6" fill="#0a1929" stroke="#ff4d6a" stroke-width="1"/>
+        <text x="377" y="308" text-anchor="middle" fill="#ff4d6a" font-family="Syne,sans-serif" font-size="9" font-weight="700">GPIO SMOKE READ</text>
+        <text x="290" y="325" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">// Init as INPUT</text>
+        <text x="290" y="338" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="8">CLRBIT(IODIR0, MQ);</text>
+        <text x="290" y="356" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">// Read pin</text>
+        <text x="290" y="369" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="8">READBIT(IOPIN0, MQ);</text>
+        <text x="290" y="387" fill="#ff4d6a" font-family="JetBrains Mono,monospace" font-size="8">1=DANGER · 0=NO SMOKE</text>
+      </svg>
+    </div>
+
+    <!-- RTC + CLOCK CONFIG -->
+    <div class="circ-card">
+      <div class="circ-title"><div class="dot dot-purple"></div>Inbuilt RTC + Clock Configuration</div>
+      <svg class="circ-svg" viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- RTC Crystal diagram -->
+        <rect x="50" y="40" width="180" height="160" rx="10" fill="#111827" stroke="#a855f7" stroke-width="1.5"/>
+        <rect x="50" y="40" width="180" height="30" rx="10" fill="#0a1929"/>
+        <rect x="50" y="58" width="180" height="12" fill="#0a1929"/>
+        <text x="140" y="56" text-anchor="middle" fill="#a855f7" font-family="Syne,sans-serif" font-size="11" font-weight="700">RTC Crystal</text>
+        <text x="140" y="66" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">32.768 kHz oscillator</text>
+
+        <!-- crystal drawing -->
+        <line x1="110" y1="85" x2="110" y2="115" stroke="#a855f7" stroke-width="1.5"/>
+        <rect x="100" y="115" width="20" height="40" rx="2" fill="#0a1929" stroke="#a855f7" stroke-width="1.5"/>
+        <line x1="110" y1="155" x2="110" y2="185" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="60" y="80" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="8">RTCX1</text>
+        <text x="60" y="193" fill="#a855f7" font-family="JetBrains Mono,monospace" font-size="8">RTCX2</text>
+        <text x="135" y="140" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">32.768</text>
+        <text x="135" y="152" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">kHz</text>
+
+        <!-- caps -->
+        <line x1="160" y1="115" x2="190" y2="115" stroke="#6b7fa3" stroke-width="1"/>
+        <line x1="185" y1="108" x2="185" y2="122" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="192" y1="108" x2="192" y2="122" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="192" y1="115" x2="210" y2="115" stroke="#6b7fa3" stroke-width="1"/>
+        <text x="218" y="119" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="7">22pF</text>
+
+        <line x1="160" y1="155" x2="190" y2="155" stroke="#6b7fa3" stroke-width="1"/>
+        <line x1="185" y1="148" x2="185" y2="162" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="192" y1="148" x2="192" y2="162" stroke="#6b7fa3" stroke-width="2"/>
+        <line x1="192" y1="155" x2="210" y2="155" stroke="#6b7fa3" stroke-width="1"/>
+        <text x="218" y="159" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="7">22pF</text>
+
+        <!-- Why 32.768 -->
+        <rect x="50" y="213" width="180" height="62" rx="6" fill="#0a1929" stroke="#a855f7" stroke-width="1"/>
+        <text x="140" y="229" text-anchor="middle" fill="#a855f7" font-family="Syne,sans-serif" font-size="9" font-weight="700">WHY 32.768 kHz?</text>
+        <text x="140" y="245" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">32768 = 2^15</text>
+        <text x="140" y="258" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">15-bit counter → exactly 1Hz</text>
+        <text x="140" y="271" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8">Zero division error!</text>
+
+        <!-- PLL / Clock config -->
+        <rect x="270" y="40" width="210" height="240" rx="10" fill="#111827" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="270" y="40" width="210" height="30" rx="10" fill="#0a1929"/>
+        <rect x="270" y="58" width="210" height="12" fill="#0a1929"/>
+        <text x="375" y="56" text-anchor="middle" fill="#00d4ff" font-family="Syne,sans-serif" font-size="11" font-weight="700">Clock Tree</text>
+        <text x="375" y="66" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">PLL configuration</text>
+
+        <!-- 12MHz box -->
+        <rect x="290" y="80" width="80" height="30" rx="4" fill="#0a1929" stroke="#00d4ff" stroke-width="1"/>
+        <text x="330" y="99" text-anchor="middle" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">12 MHz XTAL</text>
+
+        <!-- arrow down -->
+        <line x1="330" y1="110" x2="330" y2="128" stroke="#00d4ff" stroke-width="1.5"/>
+        <polygon points="326,128 334,128 330,136" fill="#00d4ff"/>
+
+        <!-- PLL box -->
+        <rect x="290" y="136" width="80" height="30" rx="4" fill="#0a1929" stroke="#ffb830" stroke-width="1"/>
+        <text x="330" y="155" text-anchor="middle" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">PLL × 5</text>
+
+        <!-- arrow down -->
+        <line x1="330" y1="166" x2="330" y2="184" stroke="#ffb830" stroke-width="1.5"/>
+        <polygon points="326,184 334,184 330,192" fill="#ffb830"/>
+
+        <!-- CCLK box -->
+        <rect x="280" y="192" width="100" height="30" rx="4" fill="#0a1929" stroke="#00ff88" stroke-width="1.5"/>
+        <text x="330" y="211" text-anchor="middle" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="10">CCLK = 60 MHz</text>
+
+        <!-- divider arrow -->
+        <line x1="330" y1="222" x2="330" y2="240" stroke="#00ff88" stroke-width="1.5"/>
+        <polygon points="326,240 334,240 330,248" fill="#00ff88"/>
+
+        <!-- div4 box -->
+        <rect x="290" y="248" width="80" height="24" rx="4" fill="#0a1929" stroke="#00ff88" stroke-width="1"/>
+        <text x="330" y="264" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">÷ 4 (VPBDIV)</text>
+
+        <!-- PCLK -->
+        <line x1="330" y1="272" x2="330" y2="284" stroke="#6b7fa3" stroke-width="1"/>
+        <rect x="280" y="284" width="100" height="24" rx="4" fill="#0a1929" stroke="#6b7fa3" stroke-width="1"/>
+        <text x="330" y="300" text-anchor="middle" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">PCLK = 15 MHz</text>
+
+        <!-- side labels -->
+        <text x="390" y="99" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">crystal in</text>
+        <text x="390" y="155" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="8">M=5</text>
+        <text x="390" y="211" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8">CPU speed</text>
+        <text x="390" y="300" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="8">periph clk</text>
+
+        <!-- RTC Prescaler formulas -->
+        <rect x="50" y="300" width="430" height="100" rx="8" fill="#0a1929" stroke="#a855f7" stroke-width="1"/>
+        <text x="265" y="318" text-anchor="middle" fill="#a855f7" font-family="Syne,sans-serif" font-size="9" font-weight="700">RTC Prescaler Formulas</text>
+        <text x="60" y="335" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">PREINT  = (PCLK / 32768) - 1  =  (15,000,000 / 32768) - 1  ≈  456</text>
+        <text x="60" y="352" fill="#6b7fa3" font-family="JetBrains Mono,monospace" font-size="9">PREFRAC = PCLK - ((PREINT+1) × 32768)  ≈  7224</text>
+        <text x="60" y="369" fill="#00d4ff" font-family="JetBrains Mono,monospace" font-size="9">CCR = 0x01  →  start RTC (CLKEN bit)</text>
+        <text x="60" y="386" fill="#ffb830" font-family="JetBrains Mono,monospace" font-size="9">Initial: SEC=20  MIN=30  HOUR=03  DOM=06  MONTH=06  YEAR=2001</text>
+
+        <!-- Boot sequence -->
+        <rect x="50" y="415" width="430" height="90" rx="8" fill="#0a1929" stroke="#00d4ff" stroke-width="1"/>
+        <text x="265" y="432" text-anchor="middle" fill="#00d4ff" font-family="Syne,sans-serif" font-size="9" font-weight="700">Boot Sequence</text>
+        <text x="60" y="449" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">1. InitRTC() → set time/date regs  2. InitGLCD() → hw reset, display ON</text>
+        <text x="60" y="463" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">3. Init_Temp() → ADC0 P0.28  4. Init_Smoke() → CLRBIT(IODIR0,3)</text>
+        <text x="60" y="477" fill="#4a5568" font-family="JetBrains Mono,monospace" font-size="8">5. PREINT/PREFRAC/CCR=0x01  6. Splash screen (PSPK logo + stars)</text>
+        <text x="60" y="491" fill="#00ff88" font-family="JetBrains Mono,monospace" font-size="8">7. while(1): Read temp → Read smoke → Display → TIME_RTC() → delay_s(1)</text>
+      </svg>
+    </div>
+
+    <!-- Pin table -->
+    <div class="circ-card full">
+      <div class="circ-title"><div class="dot dot-amber"></div>Complete Pin Reference Table</div>
+      <div style="padding:0 0 12px;">
+        <table class="pin-table">
+          <thead>
+            <tr>
+              <th>Pin / Signal</th>
+              <th>LPC2148 Port</th>
+              <th>Direction</th>
+              <th>Peripheral</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="pin-sig">DB0–DB7</td><td class="pin-num">P0.8–P0.15</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>8-bit parallel data bus (WRITEBYTE position 8)</td></tr>
+            <tr><td class="pin-sig">RS (D/I)</td><td class="pin-num">P0.16</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>0 = Command, 1 = Data</td></tr>
+            <tr><td class="pin-sig">R/W</td><td class="pin-num">P0.17</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>Always 0 (Write only in this project)</td></tr>
+            <tr><td class="pin-sig">EN</td><td class="pin-num">P0.18</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>Enable strobe — falling edge latches data</td></tr>
+            <tr><td class="pin-sig">RST</td><td class="pin-num">P0.19</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>Active LOW reset → delay → HIGH to start</td></tr>
+            <tr><td class="pin-sig">CS1</td><td class="pin-num">P0.20</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>Chip Select 1 — left half columns 0–63</td></tr>
+            <tr><td class="pin-sig">CS2</td><td class="pin-num">P0.21</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-glcd">GLCD</span></td><td>Chip Select 2 — right half columns 64–127</td></tr>
+            <tr><td class="pin-sig">ADC CH0</td><td class="pin-num">P0.28</td><td class="pin-dir-an">ANALOG IN</td><td><span class="badge-sm b-dht">DHT11</span></td><td>PINSEL1[25:24]=01 → ADC0.1 function, 4.7kΩ pull-up</td></tr>
+            <tr><td class="pin-sig">MQ DO</td><td class="pin-num">P0.3</td><td class="pin-dir-in">INPUT</td><td><span class="badge-sm b-mq">SMOKE</span></td><td>CLRBIT(IODIR0,3) — HIGH = smoke detected</td></tr>
+            <tr><td class="pin-sig">RTCX1/X2</td><td class="pin-num">RTCX pins</td><td class="pin-dir-in">OSC</td><td><span class="badge-sm b-rtc">RTC</span></td><td>32.768 kHz crystal + 22pF caps each side</td></tr>
+            <tr><td class="pin-sig">XTAL1/X2</td><td class="pin-num">XTAL pins</td><td class="pin-dir-in">OSC</td><td><span class="badge-sm b-pwr">CLK</span></td><td>12 MHz crystal → PLL×5 = 60 MHz CCLK</td></tr>
+            <tr><td class="pin-sig">VDD</td><td class="pin-num">VDD</td><td class="pin-dir-pwr">POWER</td><td><span class="badge-sm b-pwr">POWER</span></td><td>3.3V — use LM3940 or AMS1117-3.3 regulator</td></tr>
+            <tr><td class="pin-sig">VDDA</td><td class="pin-num">VDDA</td><td class="pin-dir-pwr">POWER</td><td><span class="badge-sm b-pwr">POWER</span></td><td>3.3V analog supply — ADC reference voltage</td></tr>
+            <tr><td class="pin-sig">VSS / VSSA</td><td class="pin-num">GND pins</td><td class="pin-dir-pwr">GND</td><td><span class="badge-sm b-pwr">POWER</span></td><td>Common ground for all components</td></tr>
+            <tr><td class="pin-sig">UART0 TX</td><td class="pin-num">P0.0</td><td class="pin-dir-out">OUTPUT</td><td><span class="badge-sm b-pwr">ISP</span></td><td>Flash Magic programming, P0.14=LOW to enter ISP</td></tr>
+            <tr><td class="pin-sig">UART0 RX</td><td class="pin-num">P0.1</td><td class="pin-dir-in">INPUT</td><td><span class="badge-sm b-pwr">ISP</span></td><td>Flash Magic RX. Baud: 9600</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Clock formula -->
+      <div class="formula-block">
+        <span class="comment">// Clock configuration — Main_File.c</span><br>
+        <span class="key">#define</span> FOSC      <span class="val">12000000</span>         <span class="comment">// 12 MHz crystal</span><br>
+        <span class="key">#define</span> CCCLK     <span class="val">5 * FOSC</span>         <span class="comment">// 60 MHz CPU (PLL × 5)</span><br>
+        <span class="key">#define</span> PPCLK     <span class="val">CCCLK / 4</span>        <span class="comment">// 15 MHz peripheral clock</span><br>
+        <span class="key">#define</span> PREINT_VAL  <span class="val">((PPCLK/32768)-1)</span>  <span class="comment">// ≈ 456  — RTC prescaler int</span><br>
+        <span class="key">#define</span> PREFRAC_VAL <span class="val">(PPCLK - ((PREINT_VAL+1)*32768))</span> <span class="comment">// ≈ 7224</span><br>
+        CCR = <span class="val">0x01</span>;  <span class="comment">// Start RTC (CLKEN bit)</span>
+      </div>
+    </div>
+
+  </div><!-- end circuit-grid -->
+</div><!-- end circuit section -->
+
+<!-- ══════════════════════════════════════════════════
+     INTERVIEW SECTION
+══════════════════════════════════════════════════ -->
+<div id="interview" class="section">
+  <div class="interview-header">
+    <h1>Interview Revision Guide</h1>
+    <p>What I built · What I used · How it works — explained simply</p>
+  </div>
+
+  <div class="iv-layout">
+    <!-- Sidebar -->
+    <div class="iv-sidebar">
+      <div class="progress-card">
+        <div class="prog-label">Revised</div>
+        <div class="prog-nums" id="prog-num">0 <span>/ 0 questions</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+
+      <input class="iv-search" id="srch" placeholder="Search..." oninput="render()">
+
+      <div class="cat-list">
+        <div class="cat-item active" data-cat="all" onclick="setCat('all',this)">
+          <div class="cat-dot" style="background:#6b7fa3"></div> All topics
+          <span class="cat-count" id="cnt-all">0</span>
+        </div>
+        <div class="cat-item" data-cat="what" onclick="setCat('what',this)">
+          <div class="cat-dot" style="background:#00d4ff"></div> What I Built
+          <span class="cat-count" id="cnt-what">0</span>
+        </div>
+        <div class="cat-item" data-cat="used" onclick="setCat('used',this)">
+          <div class="cat-dot" style="background:#00ff88"></div> What I Used
+          <span class="cat-count" id="cnt-used">0</span>
+        </div>
+        <div class="cat-item" data-cat="works" onclick="setCat('works',this)">
+          <div class="cat-dot" style="background:#ffb830"></div> How It Works
+          <span class="cat-count" id="cnt-works">0</span>
+        </div>
+        <div class="cat-item" data-cat="code" onclick="setCat('code',this)">
+          <div class="cat-dot" style="background:#a855f7"></div> Code & Logic
+          <span class="cat-count" id="cnt-code">0</span>
+        </div>
+        <div class="cat-item" data-cat="tricky" onclick="setCat('tricky',this)">
+          <div class="cat-dot" style="background:#ff4d6a"></div> Tricky Questions
+          <span class="cat-count" id="cnt-tricky">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q cards -->
+    <div>
+      <div class="q-list" id="q-list"></div>
+      <div class="no-q" id="no-q" style="display:none">No questions match. Try different search.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Tab switching ── */
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ── Interview Data ── */
+const QA = [
+  // WHAT I BUILT
+  { cat:'what', color:'#00d4ff',
+    q:'Tell me about your project in one minute.',
+    a:'I built a Weather Monitoring System with a Real-Time Clock on the LPC2148 ARM7 microcontroller. It reads temperature from a DHT11 sensor through the onboard ADC, detects smoke/gas using an MQ sensor on a GPIO pin, and displays everything — including live time and date from the inbuilt RTC — on a 128×64 graphical LCD. I programmed it in C using Keil MDK and flashed it via Flash Magic over UART.',
+    tip:'Start with: what it does → what hardware → what tools. Never start with "so basically..."' },
+
+  { cat:'what', color:'#00d4ff',
+    q:'What does the project display on the GLCD?',
+    a:'8 pages of 8 pixels each. Page 0–1: title ("WEATHER MONITORING / CLOCK"). Page 3: Temperature reading e.g. "TEMPERATURE: 28.5". Page 4: Smoke status — "SMOKE: NO SMOKE" or "SMOKE: DANGER". Pages 6–7: Real-time clock "TIME 03:30:20" and date "DATE 06/06/2001". All refresh every 1 second.',
+    tip:'Interviewers love specifics. Name the actual pages and data shown.' },
+
+  { cat:'what', color:'#00d4ff',
+    q:'What is the boot sequence of your project?',
+    a:'1) InitRTC() — load time/date into RTC registers. 2) InitGLCD() — hardware reset, display ON. 3) Interrupt_Enable() — configure VIC. 4) Init_Temp() — configure ADC0 on P0.28. 5) Init_Smoke() — set P0.3 as GPIO input. 6) Set PREINT, PREFRAC, CCR=0x01 to start RTC. 7) Show splash screen (PSPK logo + stars bitmap). 8) Enter while(1) main loop.',
+    tip:'Walk through init order — shows you understand dependency (RTC before CCR, ADC before reading).' },
+
+  { cat:'what', color:'#00d4ff',
+    q:'What does the splash screen show and how is it done?',
+    a:'On boot, a PSPK logo bitmap is rendered using ShowImage_PSPK(), then text "PSPK" and "NITHIN RAJ" is overlaid using StrGLCD(). After 1 second, a "WEATHER MONITORING / CLOCK" text screen appears, then a stars bitmap using ShowImage(1). These bitmaps are stored as 2D byte arrays (e.g. stars[8][128]) in images.c — each byte = 8 vertical pixels in one column.',
+    tip:'Mention: images.c, 2D arrays, each byte = 8px column.' },
+
+  { cat:'what', color:'#00d4ff',
+    q:'What is the main loop doing?',
+    a:'while(1): (1) Display title strings on PAGE0 and PAGE1. (2) Call Temp() — reads ADC, returns float temperature — display on PAGE3. (3) Call Smoke() — reads P0.3 — if 1 show DANGER, else NO SMOKE on PAGE4. (4) Call TIME_RTC() — reads RTC SEC/MIN/HOUR/DOM/MONTH/YEAR, formats and displays on PAGE6/7. (5) delay_s(1). Repeat.',
+    tip:'Memorize: Temp → Smoke → TIME_RTC → delay_s(1). That is the loop.' },
+
+  // WHAT I USED
+  { cat:'used', color:'#00ff88',
+    q:'Why did you choose the LPC2148?',
+    a:'Three main reasons: (1) It has an inbuilt 10-bit ADC — no external ADC IC needed for the temperature sensor. (2) It has an inbuilt RTC — no DS1307 or external module needed for time. (3) It has enough GPIO pins to drive the full 8-bit parallel GLCD bus. It is also widely used in embedded education, so toolchain support (Keil MDK) is excellent.',
+    tip:'Always give 3 specific hardware reasons. Shows you chose deliberately, not randomly.' },
+
+  { cat:'used', color:'#00ff88',
+    q:'What is the DHT11 and how did you interface it?',
+    a:'DHT11 is a digital temperature and humidity sensor. I read its output through ADC Channel 0 on P0.28. P0.28 is configured as ADC by setting PINSEL1 bits [25:24] = 01. The ADC converts 0–3.3V to 0–1023. I scale that to temperature: V = (adcVal × 3.3)/1023, Temp = V × 100. A 4.7kΩ pull-up resistor is used on the DATA line.',
+    code:'PINSEL1 |= (0x01 << 24);  // P0.28 → ADC0.1\nAD0CR = PDN_BIT | CLKDIV | CHANNEL_SEL;',
+    tip:'Mention pull-up, PINSEL1, and the V → T formula.' },
+
+  { cat:'used', color:'#00ff88',
+    q:'What is the MQ smoke sensor and how did you use it?',
+    a:'MQ is a chemoresistive gas/smoke sensor. It has two outputs — AO (analog) and DO (digital). I used the DO (digital output) connected to P0.3. When gas exceeds the threshold set by the onboard potentiometer, DO goes HIGH. I configured P0.3 as input using CLRBIT(IODIR0, MQ) and read it with READBIT(IOPIN0, MQ). Returns 1=DANGER, 0=NO SMOKE.',
+    code:'CLRBIT(IODIR0, MQ);         // P0.3 = INPUT\nreturn READBIT(IOPIN0, MQ); // 1 = smoke',
+    tip:'Key point: I used DO not AO — digital GPIO, not ADC. Interviewers may ask why.' },
+
+  { cat:'used', color:'#00ff88',
+    q:'What is the GLCD you used and why 128×64?',
+    a:'I used a 128×64 KS0108-based graphical LCD. It has two KS0108 controller ICs — each managing 64 columns. CS1 selects left half (col 0–63), CS2 selects right half (col 64–127). 128×64 pixels gives enough space to display: title, temperature, smoke status, time, and date — 8 lines of text using 8-bit wide custom font. It uses 8-bit parallel interface (14 pins).',
+    tip:'Say: dual chip, CS1/CS2, 8 pages, 8-bit font, 14 pins.' },
+
+  { cat:'used', color:'#00ff88',
+    q:'What toolchain did you use? How did you flash the chip?',
+    a:'I used Keil MDK-ARM (µVision IDE) with the ARM-RVCT compiler. The project file is .uvproj. To flash: connect USB-UART to UART0 (P0.0 TX, P0.1 RX). Pull P0.14 LOW during reset — this activates the LPC2148 ROM bootloader (ISP mode). Then use Flash Magic software to load the .hex file at 9600 baud. Release P0.14, reset → code runs.',
+    tip:'ISP = In-System Programming. P0.14=LOW = bootloader mode. Tool = Flash Magic.' },
+
+  { cat:'used', color:'#00ff88',
+    q:'What is the inbuilt RTC and why did you use it instead of DS1307?',
+    a:'LPC2148 has an on-chip Real-Time Clock that runs on a separate 32.768 kHz crystal — it runs even when CPU is idle and draws very little power. I used it instead of DS1307 because it saves cost (no extra IC), saves PCB space, and eliminates I2C wiring. I just configure PREINT, PREFRAC for PCLK=15MHz, set CCR=0x01, and it runs independently.',
+    tip:'Inbuilt = no DS1307, no I2C, no external IC. Cost, space, simplicity.' },
+
+  // HOW IT WORKS
+  { cat:'works', color:'#ffb830',
+    q:'How does the ADC conversion work step by step?',
+    a:'1) PINSEL1 bits configure P0.28 as ADC0.1 analog input. 2) AD0CR is loaded with PDN (power up), CLKDIV (keep ADC clock under 4.5 MHz), and channel 0 select. 3) Set START bit in AD0CR to trigger conversion. 4) Wait for DONE bit in AD0GDR to go HIGH (polling). 5) Extract result: adcVal = (AD0GDR >> 6) & 0x3FF. 6) Convert: V = (adcVal × 3.3)/1023. 7) Temp = V × 100.',
+    code:'SETBIT(AD0CR, ADC_START_BIT);\ndelay_us(3);\nwhile(!READBIT(AD0GDR, DONE_BIT));\nadcVal = (AD0GDR >> 6) & 0x3FF;',
+    tip:'Steps: config → trigger → poll DONE → extract 10 bits → calculate.' },
+
+  { cat:'works', color:'#ffb830',
+    q:'How does the GLCD display work — explain CmdGLCD vs WriteGLCD?',
+    a:'KS0108 has two modes controlled by the RS pin. CmdGLCD(cmd): RS=0, RW=0, puts cmd on data bus, pulses EN HIGH→LOW — sends a COMMAND (page select, column address, display ON/OFF). WriteGLCD(val): RS=1, RW=0, puts val on data bus, pulses EN — sends PIXEL DATA to the display RAM. Every text/image write first sends page and column address commands, then sends font byte data.',
+    code:'// Command: RS=0\nSSETBIT(IOCLR0, GLCD_RS);\nSSETBIT(IOSET0, GLCD_EN);\nSSETBIT(IOCLR0, GLCD_EN);\n// Data: RS=1\nSSETBIT(IOSET0, GLCD_RS);',
+    tip:'RS=0 → command. RS=1 → data. This is the single most important GLCD concept.' },
+
+  { cat:'works', color:'#ffb830',
+    q:'How does StrGLCD() handle text that crosses both chips?',
+    a:'StrGLCD(page, hposi, c, str) tracks a column counter c. For each character byte of the 6-pixel-wide font: if c<64 → ChipSelect(CHIP_1); if c>=64 → ChipSelect(CHIP_2). When c>125 (end of row), it increments page and resets column to hposi. This allows text to span both halves of the GLCD seamlessly and even wrap to the next page.',
+    tip:'The c counter does the chip switching automatically. Magic is in the if(c<64) check.' },
+
+  { cat:'works', color:'#ffb830',
+    q:'How does the RTC display time — explain TIME_RTC()?',
+    a:'TIME_RTC() reads LPC2148 hardware RTC registers: HOUR, MIN, SEC, DOM, MONTH, YEAR. It then manually formats them into char arrays: time[0]=(HR/10)+\'0\', time[1]=(HR%10)+\'0\', time[2]=\':\' and so on for minutes and seconds. Same for date. Then calls StrGLCD(PAGE6,..., time) and StrGLCD(PAGE7,..., date) to render on the GLCD. No sprintf — pure manual digit extraction.',
+    code:"time[0] = (HR/10) + '0';\ntime[1] = (HR%10) + '0';\ntime[2] = ':';\n// ... same for MIN, SEC",
+    tip:'No sprintf/printf in bare metal — manual digit extraction using /10 and %10.' },
+
+  { cat:'works', color:'#ffb830',
+    q:'How are bitmaps stored and rendered on the GLCD?',
+    a:'Images are stored as 2D byte arrays in images.c — for example stars[8][128]. First index = page (0–7), second = column (0–127). Each byte represents 8 vertical pixels in one column. ShowImage() iterates pages 0–7, columns 0–127. For col<64, it selects CHIP_1; col>=64 selects CHIP_2. Calls WriteGLCD(stars[page][col]) to push each byte into display RAM.',
+    code:'for(i=0;i<8;i++) {\n  CmdGLCD(0xB8+i); CmdGLCD(0x40);\n  for(j=0;j<128;j++) {\n    if(j==64) ChipSelect(CHIP_2);\n    WriteGLCD(stars[i][j]);\n  }\n}',
+    tip:'Array: [page][column]. 1 byte = 8 vertical pixels. Render page-by-page.' },
+
+  { cat:'works', color:'#ffb830',
+    q:'How does the smoke detection alert work?',
+    a:'Every loop iteration, Smoke() reads READBIT(IOPIN0, MQ). If it returns 1 (P0.3 HIGH = DO triggered), the if-block executes: StrGLCD(PAGE4,..., "SMOKE: DANGER"). If 0, it shows "SMOKE: NO SMOKE". The display is updated every 1 second with delay_s(1) at loop end. The sensor threshold is hardware-set by the potentiometer on the MQ module.',
+    code:'if(Smoke()) {\n  StrGLCD(PAGE4,COL_ADDR,0,"SMOKE: DANGER");\n} else {\n  StrGLCD(PAGE4,COL_ADDR,0,"SMOKE: NO SMOKE");\n}',
+    tip:'Simple polling. READBIT returns 0 or 1. No interrupt in current design.' },
+
+  // CODE & LOGIC
+  { cat:'code', color:'#a855f7',
+    q:'Explain the SETBIT, CLRBIT, READBIT macros you used.',
+    a:'These are register-level bit manipulation macros defined in defines.h. SETBIT(WORD,BIT): WORD |= (1<<BIT) — sets bit to 1. CLRBIT(WORD,BIT): WORD &= ~(1<<BIT) — clears bit to 0. READBIT(WORD,BIT): (WORD>>BIT)&1 — extracts single bit value. WRITEBYTE(WORD,BITPOS,BYTE) writes 8 bits at a given position. These replace magic number operations and make register manipulation readable.',
+    code:'#define SETBIT(W,B)  (W|=1<<B)\n#define CLRBIT(W,B)  (W&=~(1<<B))\n#define READBIT(W,B) ((W>>B)&1)',
+    tip:'Shows register-level programming knowledge. Say: no magic numbers, readable, portable.' },
+
+  { cat:'code', color:'#a855f7',
+    q:'What are the custom types u8, u32, f32 and why use them?',
+    a:'Defined in types.h: u8=unsigned char (8-bit), u32=unsigned int (32-bit), f32=float (32-bit), s8=signed char. They replace compiler-dependent types like int (which can be 16 or 32 bits depending on compiler). Using explicit-width types ensures code is portable across ARM, AVR, x86 and prevents subtle bugs from integer size assumptions.',
+    tip:'u=unsigned, s=signed, f=float. The number is bit width. Same concept as stdint.h.' },
+
+  { cat:'code', color:'#a855f7',
+    q:'How does CFGPIN/PINSEL configuration work?',
+    a:'LPC2148 GPIO pins have alternate functions configured via PINSEL0 (P0.0–P0.15) and PINSEL1 (P0.16–P0.31). Each pin uses 2 bits: 00=GPIO, 01=function1, 10=function2, 11=function3. CFGPIN macro: clears the 2 bits for that pin then ORs in the function code. Example: P0.28 ADC → PINSEL1 bits [25:24]=01. ADC_FUNC=0x01.',
+    code:'// P0.28 → ADC function\nPINSEL = ((PINSEL & (~(3<<24))) | (0x01<<24));',
+    tip:'2 bits per pin. PINSEL0 = P0.0–15. PINSEL1 = P0.16–31.' },
+
+  { cat:'code', color:'#a855f7',
+    q:'Why did you write a custom itoa() instead of using the library one?',
+    a:'In bare-metal embedded C (no OS, no libc), standard library functions like itoa() and sprintf() are often not available or add significant code size overhead. I wrote a custom itoa() that extracts digits by repeatedly doing num%10 and num/10, stores them in reverse, then reverses the array. It is lightweight, no malloc, no dependencies — exactly what embedded needs.',
+    code:'while(num) {\n  arr[index++] = (num%10) + 48;\n  num /= 10;\n}\n// then reverse arr[]',
+    tip:'No stdlib in bare metal. Custom itoa = lighter, faster, no hidden dependencies.' },
+
+  { cat:'code', color:'#a855f7',
+    q:'Why is images.c #included inside glcd.c instead of compiled separately?',
+    a:'images.c contains large const byte arrays for bitmaps. Including it with #include "images.c" inside glcd.c makes it part of the same translation unit. The linker then places the bitmap data in Flash adjacent to the GLCD driver code. It avoids external linkage complexity and keeps related constant data co-located. Common embedded pattern for large lookup tables or bitmaps.',
+    tip:'Same translation unit = linker keeps data + code together in Flash. Embedded best practice.' },
+
+  { cat:'code', color:'#a855f7',
+    q:'What does FloatGLCD() do and how does it work?',
+    a:'FloatGLCD(page, hposi, c, val, pos) converts a float value to a string for GLCD display. It calls the custom itoa() for the integer part, then manually extracts decimal digits: multiplies the fractional part by 10, takes floor, stores as char. Result is concatenated with "." using strcat. Then calls StrGLCD() to render. Used to show temperature with 1 decimal place.',
+    code:'num = val;               // integer part\nptr = itoa(num);\nval = (val-num)*10;      // 1st decimal\nf_arr[0] = (int)val+48;\nstrcat(ptr, ".");\nstrcat(ptr, f_arr);',
+    tip:'No printf in bare metal → manual float-to-string. Extract integer, then fractional digits.' },
+
+  // TRICKY QUESTIONS
+  { cat:'tricky', color:'#ff4d6a',
+    q:'Why is 32.768 kHz used for the RTC and not 1 MHz?',
+    a:'32.768 kHz = 2^15 Hz. A simple 15-bit binary counter divides it to exactly 1 Hz (1 second tick) with zero division error — purely power-of-two arithmetic. Any other frequency like 1 MHz would require complex integer division that introduces drift. Also 32.768 kHz oscillators draw micro-amps of current, allowing the RTC to run on a coin cell battery for years.',
+    tip:'2^15 = 32768. Binary division = zero error. Ultra-low power = years on coin cell.' },
+
+  { cat:'tricky', color:'#ff4d6a',
+    q:'What is the difference between IOSET0 and IOPIN0?',
+    a:'IOSET0 is a write-only register — writing 1 to a bit drives the corresponding GPIO pin HIGH; writing 0 has no effect. IOCLR0 similarly clears pins. IOPIN0 is read/write — reading it gives the current logical state of ALL PORT0 pins (both inputs and outputs). So to read a sensor, you read IOPIN0. To drive a pin HIGH, you write IOSET0.',
+    tip:'IOPIN0 = read current state. IOSET0 = set HIGH. IOCLR0 = set LOW. Never confuse them.' },
+
+  { cat:'tricky', color:'#ff4d6a',
+    q:'Why does the main loop have delay_s(1) and what would happen without it?',
+    a:'delay_s(1) creates a 1-second pause between iterations. Without it, the loop would run at CPU speed (~millions of times per second): the GLCD would flicker uncontrollably as strings are written and overwritten, the ADC would be sampled unnecessarily fast causing noise, and the RTC digits would update faster than they change causing display corruption. The 1-second delay matches human-readable refresh rate.',
+    tip:'No delay → GLCD flicker, ADC noise, meaningless updates. 1Hz = human-readable.' },
+
+  { cat:'tricky', color:'#ff4d6a',
+    q:'What happens when you pull P0.14 LOW? What is ISP mode?',
+    a:'P0.14 is the ISP (In-System Programming) pin. When held LOW during power-on reset, the LPC2148 ROM bootloader activates instead of user code. This bootloader communicates via UART0 at 9600 baud. Flash Magic software sends the .hex file over UART and writes it into Flash. When P0.14 is released HIGH and chip is reset, the user program starts from address 0x00000000.',
+    tip:'P0.14=LOW at reset → ROM bootloader → UART programming. Normal start = P0.14=HIGH.' },
+
+  { cat:'tricky', color:'#ff4d6a',
+    q:'Could you use interrupts instead of polling for smoke detection? How?',
+    a:'Yes. Configure External Interrupt (EINT) on the MQ DO pin — for example P0.15 supports EINT2. Set edge-triggered in EXTMODE register, enable in VIC with priority. In the ISR, set a global flag smokeAlert=1 and optionally drive a buzzer pin. Main loop checks the flag. Advantages: CPU is free between smoke events (lower power), response is immediate (not waiting for delay_s end).',
+    code:'// ISR approach\nvoid EINT2_ISR() {\n  smokeAlert = 1;\n  EXTINT |= (1<<2); // clear flag\n}\n// Main checks: if(smokeAlert) {...}',
+    tip:'Interrupt = immediate response + lower power. Shows you can extend the project.' },
+
+  { cat:'tricky', color:'#ff4d6a',
+    q:'What is ARM7TDMI-S Von Neumann vs Harvard architecture?',
+    a:'ARM7TDMI-S is Von Neumann architecture — it has a single shared bus for both instruction fetches and data access. This means code and data access compete for the same bus, causing a bottleneck. Harvard architecture (like Cortex-M4) has separate instruction and data buses allowing simultaneous fetch. LPC2148 partially mitigates this with a 3-stage pipeline, but it is still fundamentally Von Neumann.',
+    tip:'LPC2148 = Von Neumann (single bus). Cortex-M4 = Harvard. Trade-off: simplicity vs speed.' },
+
+  { cat:'tricky', color:'#ff4d6a',
+    q:'What improvements would you add to this project?',
+    a:'1) Interrupt-driven smoke alert with buzzer on GPIO. 2) Display humidity from DHT11 (currently only temperature used). 3) Keypad interface to set RTC time/date. 4) SD card or EEPROM logging of temperature readings with timestamps. 5) UART serial output to PC for monitoring. 6) Sleep mode (power down) between sensor reads to save power. 7) Threshold-based temperature alarm.',
+    tip:'Show 3-4 specific, implementable ideas. Always mention interrupt improvement — shows you know the limitation.' },
+];
+
+let curCat = 'all';
+let done = new Set();
+
+function setCat(cat, el) {
+  curCat = cat;
+  document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+const catCounts = { all:0, what:0, used:0, works:0, code:0, tricky:0 };
+QA.forEach(q => {
+  catCounts.all++;
+  catCounts[q.cat]++;
+});
+Object.keys(catCounts).forEach(k => {
+  const el = document.getElementById('cnt-'+k);
+  if(el) el.textContent = catCounts[k];
+});
+
+function toggleCard(id) {
+  const card = document.getElementById('qc'+id);
+  card.classList.toggle('open');
+}
+
+function markDone(id, e) {
+  e.stopPropagation();
+  if(done.has(id)) done.delete(id);
+  else done.add(id);
+  updateProgress();
+  const card = document.getElementById('qc'+id);
+  if(card) card.classList.toggle('done', done.has(id));
+  const chk = document.getElementById('chk'+id);
+  if(chk) chk.textContent = done.has(id) ? '✓' : '';
+}
+
+function updateProgress() {
+  const total = QA.length;
+  const n = done.size;
+  const pct = total ? Math.round(n/total*100) : 0;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-num').innerHTML = n + ' <span>/ '+total+' questions</span>';
+}
+
+const catColors = { what:'#00d4ff', used:'#00ff88', works:'#ffb830', code:'#a855f7', tricky:'#ff4d6a' };
+const catLabels = { what:'What I Built', used:'What I Used', works:'How It Works', code:'Code & Logic', tricky:'Tricky' };
+
+function render() {
+  const q = document.getElementById('srch').value.toLowerCase();
+  const filtered = QA.map((item,i) => ({item,i})).filter(({item}) => {
+    const catOk = curCat === 'all' || item.cat === curCat;
+    const qOk = !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+
+  const container = document.getElementById('q-list');
+  const noQ = document.getElementById('no-q');
+
+  if(filtered.length === 0) {
+    container.innerHTML = '';
+    noQ.style.display = 'block';
+    return;
+  }
+  noQ.style.display = 'none';
+
+  container.innerHTML = filtered.map(({item,i}) => {
+    const col = catColors[item.cat];
+    const lbl = catLabels[item.cat];
+    const isDone = done.has(i);
+    const codeBlock = item.code ? `<div class="q-code">${item.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : '';
+    return `<div class="q-card${isDone?' done':''}" id="qc${i}" onclick="toggleCard(${i})">
+  <div class="q-head">
+    <span class="q-badge" style="background:${col}18;color:${col};border:1px solid ${col}30">${lbl}</span>
+    <span class="q-text">${item.q}</span>
+    <div class="q-check" id="chk${i}" onclick="markDone(${i},event)">${isDone?'✓':''}</div>
+    <div class="q-arrow">›</div>
+  </div>
+  <div class="q-body">
+    <div class="q-section-label">Answer</div>
+    <div class="q-answer">${item.a}</div>
+    ${codeBlock}
+    ${item.tip ? `<div class="q-tip">${item.tip}</div>` : ''}
+  </div>
+</div>`;
+  }).join('');
+
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
